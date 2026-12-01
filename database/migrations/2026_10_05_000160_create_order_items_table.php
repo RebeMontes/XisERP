@@ -16,9 +16,6 @@ return new class extends Migration
     {
         Schema::create('order_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(ServiceOrder::class)->constrained();
-            $table->foreignIdFor(ServiceOrderAsset::class)->constrained();
-            $table->foreignIdFor(Product::class)->constrained();
             $table->string('product_code_snapshot', 50)->nullable();
             $table->string('description', 255);
             $table->decimal('quantity', 12, 3)->default(1.000);

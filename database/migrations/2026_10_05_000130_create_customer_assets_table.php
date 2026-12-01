@@ -18,13 +18,8 @@ return new class extends Migration
     {
         Schema::create('customer_assets', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(Customer::class)->constrained();
-            $table->foreignIdFor(Product::class)->constrained();
-            $table->foreignIdFor(Category::class)->constrained();
-            $table->foreignIdFor(Subcategory::class)->constrained();
             $table->string('asset_type', 30)->index();
             $table->string('name', 150)->index();
-            $table->foreignIdFor(Brand::class)->constrained();
             $table->string('model', 100)->nullable()->index();
             $table->string('serial_number', 100)->nullable()->index();
             $table->string('imei', 20)->nullable()->index();

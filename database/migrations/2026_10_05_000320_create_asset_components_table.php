@@ -17,10 +17,6 @@ return new class extends Migration
     {
         Schema::create('asset_components', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(CustomerAsset::class)->constrained();
-            $table->foreignIdFor(Product::class)->constrained();
-            $table->foreignIdFor(PurchaseItem::class)->constrained();
-            $table->foreignIdFor(ServiceOrder::class)->constrained();
             $table->string('component_name', 150)->index();
             $table->string('serial_number', 100)->nullable()->index();
             $table->dateTime('installed_at')->index();

@@ -15,8 +15,6 @@ return new class extends Migration
     {
         Schema::create('work_activities', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(ServiceOrderAsset::class)->constrained();
-            $table->foreignIdFor(User::class, 'technician_id')->constrained();
             $table->string('activity_name', 150)->index();
             $table->text('planned_description')->nullable();
             $table->text('performed_description')->nullable();

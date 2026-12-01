@@ -17,10 +17,6 @@ return new class extends Migration
     {
         Schema::create('licenses', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(Customer::class)->constrained();
-            $table->foreignIdFor(CustomerAsset::class)->constrained();
-            $table->foreignIdFor(Product::class)->constrained();
-            $table->foreignIdFor(ServiceOrder::class)->constrained();
             $table->string('license_type', 50)->nullable()->index();
             $table->string('product_name', 200);
             $table->string('version', 50)->nullable();

@@ -14,7 +14,6 @@ return new class extends Migration
     {
         Schema::create('service_order_deliveries', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(ServiceOrder::class)->constrained();
             $table->string('result', 30)->index();
             $table->text('final_tests_summary')->nullable();
             $table->text('recommendations')->nullable();

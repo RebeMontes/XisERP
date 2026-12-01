@@ -16,8 +16,6 @@ return new class extends Migration
         Schema::create('purchases', function (Blueprint $table) {
             $table->id();
             $table->string('purchase_number', 30)->unique();
-            $table->foreignIdFor(Supplier::class)->constrained();
-            $table->foreignIdFor(ServiceOrder::class)->constrained();
             $table->string('purchase_source', 30)->index();
             $table->string('supplier_order_number', 100)->nullable()->index();
             $table->string('status', 30)->default('pending')->index();
@@ -33,7 +31,6 @@ return new class extends Migration
             $table->string('shipping_company')->nullable()->index();
             $table->string('tracking_number')->nullable()->index();
             $table->text('notes')->nullable();
-            $table->foreignIdFor(User::class, 'created_by')->constrained();
             $table->timestamps();
         });
     }

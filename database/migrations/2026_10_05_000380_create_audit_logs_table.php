@@ -14,13 +14,11 @@ return new class extends Migration
     {
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(User::class)->constrained();
             $table->string('action', 100)->index();
             $table->string('entity_type', 100);
             $table->unsignedBigInteger('entity_id');
             $table->json('details')->nullable();
             $table->string('ip_address', 45)->nullable()->index();
-            $table->index(['entity_type', 'entity_id']);
             $table->timestamps();
         });
     }

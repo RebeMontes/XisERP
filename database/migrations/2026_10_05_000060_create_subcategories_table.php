@@ -14,7 +14,6 @@ return new class extends Migration
     {
         Schema::create('subcategories', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(Category::class)->constrained();
             $table->string('name')->index();
             $table->string('code', 30)->nullable();
             $table->string('is_active')->default(1)->index();

@@ -15,15 +15,13 @@ return new class extends Migration
     {
         Schema::create('service_order_diagnostics', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(ServiceOrderAsset::class)->constrained();
-            $table->foreignIdFor(User::class, 'technician_id')->constrained();
             $table->text('diagnosis_text');
             $table->string('result_code', 40)->index();
             $table->string('severity', 20)->nullable()->index();
             $table->string('cause_type', 20)->nullable();
             $table->text('cause_text')->nullable();
             $table->json('affected_components')->nullable();
-            $table->text('recommended_solutions')->nullable();
+            $table->text('recommended_solution')->nullable();
             $table->text('risks_notes')->nullable();
             $table->dateTime('diagnosed_at')->nullable()->index();
             $table->timestamps();

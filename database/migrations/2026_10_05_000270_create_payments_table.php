@@ -15,13 +15,11 @@ return new class extends Migration
     {
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(ServiceOrder::class)->constrained();
             $table->dateTime('payment_date')->index();
             $table->decimal('amount', 14, 2)->default(0.00);
             $table->string('payment_method', 30)->index();
             $table->string('reference', 100)->nullable()->index();
             $table->text('notes')->nullable();
-            $table->foreignIdFor(User::class, 'received_by_user_id')->constrained();
             $table->timestamps();
         });
     }

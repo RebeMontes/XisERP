@@ -15,8 +15,6 @@ return new class extends Migration
     {
         Schema::create('license_renewals', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(License::class)->constrained();
-            $table->foreignIdFor(ServiceOrder::class)->constrained();
             $table->dateTime('previous_expiration_date')->nullable();
             $table->dateTime('new_activation_date')->nullable();
             $table->dateTime('new_expiration_date')->index();
@@ -24,7 +22,6 @@ return new class extends Migration
             $table->text('new_encrypted_license_key')->nullable();
             $table->char('new_license_key_last_five', 5)->nullable();
             $table->dateTime('renewed_at')->nullable()->index();
-            $table->foreignIdFor(User::class, 'created_by')->constrained();
             $table->text('notes')->nullable();
             $table->timestamps();
         });

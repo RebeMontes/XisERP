@@ -19,7 +19,6 @@ return new class extends Migration
             $table->string('tax_regime', 10)->nullable()->index();
             $table->string('legal_name', 200)->index();
             $table->string('trade_name', 150)->nullable()->index();
-            $table->string('personalid',18)->nullable();
             $table->string('payment_method', 30)->nullable();
             $table->string('account_num', 50)->nullable();
             $table->string('street', 150)->nullable();

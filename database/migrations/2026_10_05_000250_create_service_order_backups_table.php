@@ -15,8 +15,6 @@ return new class extends Migration
     {
         Schema::create('service_order_backups', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(ServiceOrder::class)->constrained();
-            $table->foreignIdFor(ServiceOrderAsset::class)->constrained();
             $table->tinyInteger('is_requested')->default(0);
             $table->tinyInteger('was_succesful')->nullable();
             $table->json('content_types')->nullable();

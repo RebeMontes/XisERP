@@ -17,16 +17,12 @@ return new class extends Migration
     {
         Schema::create('inventory_movements', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(Product::class)->constrained();
             $table->string('movement_type', 30)->index();
             $table->decimal('quantity', 14, 3);
             $table->decimal('previous_stock', 14, 3);
             $table->decimal('new_stock', 14, 3);
-            $table->foreignIdFor(ServiceOrder::class)->constrained();
-            $table->foreignIdFor(Purchase::class)->constrained();
             $table->string('reference')->nullable()->index();
             $table->text('notes')->nullable();
-            $table->foreignIdFor(User::class)->constrained();
             $table->timestamps();
         });
     }

@@ -15,8 +15,6 @@ return new class extends Migration
     {
         Schema::create('service_order_assets', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(ServiceOrder::class)->constrained();
-            $table->foreignIdFor(CustomerAsset::class)->constrained();
             $table->text('reported_problem')->nullable();
             $table->text('requested_service')->nullable();
             $table->text('physical_condition')->nullable();

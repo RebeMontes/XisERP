@@ -17,10 +17,6 @@ return new class extends Migration
     {
         Schema::create('purchase_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(Purchase::class)->constrained();
-            $table->foreignIdFor(Product::class)->constrained();
-            $table->foreignIdFor(ServiceOrderItem::class)->constrained();
-            $table->foreignIdFor(ServiceOrderAsset::class)->constrained();
             $table->decimal('quantity', 12, 3);
             $table->decimal('unit_cost', 14, 2)->default(0.00);
             $table->decimal('discount_amount', 14, 2)->default(0.00);

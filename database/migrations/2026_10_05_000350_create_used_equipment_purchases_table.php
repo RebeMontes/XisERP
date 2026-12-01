@@ -14,7 +14,6 @@ return new class extends Migration
     {
         Schema::create('used_equipment_purchases', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(ServiceOrder::class)->constrained();
             $table->string('seller_name', 150)->index();
             $table->string('presented_identification', 100)->nullable();
             $table->text('equipment_description');

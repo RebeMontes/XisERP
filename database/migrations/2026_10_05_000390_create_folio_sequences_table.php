@@ -16,7 +16,6 @@ return new class extends Migration
             $table->string('sequence_type', 30);
             $table->unsignedSmallInteger('year');
             $table->unsignedBigInteger('last_number')->default(0);
-            $table->unique(['sequence_type', 'year']);
             $table->timestamps();
         });
     }

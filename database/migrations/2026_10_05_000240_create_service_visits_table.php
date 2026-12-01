@@ -15,8 +15,6 @@ return new class extends Migration
     {
         Schema::create('service_visits', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(ServiceOrder::class)->constrained();
-            $table->foreignIdFor(User::class, 'technician_id')->constrained();
             $table->string('service_location', 255);
             $table->string('site_contact_name', 150)->nullable();
             $table->dateTime('arrival_at')->index();

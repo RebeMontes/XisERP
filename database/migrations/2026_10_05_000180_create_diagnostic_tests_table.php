@@ -14,7 +14,6 @@ return new class extends Migration
     {
         Schema::create('diagnostic_tests', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(ServiceOrderDiagnostic::class)->constrained();
             $table->string('test_name', 120)->index();
             $table->string('tool_used', 120)->nullable();
             $table->text('result');
