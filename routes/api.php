@@ -9,6 +9,11 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\SubcategoryController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\ServiceOrderController;
+use App\Http\Controllers\Api\ServiceOrderReceptionController;
+use App\Http\Controllers\Api\LicenseController;
+use App\Http\Controllers\Api\CustomerAssetController;
+use App\Http\Controllers\Api\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -69,4 +74,24 @@ Route::middleware('auth:api')->group(function () {
     Route::patch('products/{product}/toggle-status', [ProductController::class, 'toggleStatus']);
     Route::apiResource('products', ProductController::class);
 
+    // Módulo de órdenes de servicio
+    Route::get('service-orders/next-folio', [ServiceOrderController::class, 'getNextFolio']);
+    Route::patch('service-orders/{serviceOrder}/toggle-status', [ServiceOrderController::class, 'toggleStatus']);
+    Route::apiResource('service-orders', ServiceOrderController::class);
+
+    // Recepción y diagnóstico de órdenes de servicio
+    Route::match(['post', 'put'], 'service-orders/{serviceOrder}/reception', [ServiceOrderReceptionController::class, 'save']);
+    Route::get('service-orders/{serviceOrder}/reception', [ServiceOrderReceptionController::class, 'show']);
+
+    // Módulo de licencias
+    Route::patch('licenses/{license}/toggle-status', [LicenseController::class, 'toggleStatus']);
+    Route::apiResource('licenses', LicenseController::class);
+
+    //Modulo de activos de clientes
+    Route::patch('customer-assets/{customerAsset}/toggle-status', [CustomerAssetController::class, 'toggleStatus']);
+    Route::apiResource('customer-assets', CustomerAssetController::class);
+
+    // Módulo de proveedores
+    Route::patch('suppliers/{supplier}/toggle-status', [SupplierController::class, 'toggleStatus']);
+    Route::apiResource('suppliers', SupplierController::class);
 });
