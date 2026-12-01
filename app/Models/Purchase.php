@@ -19,7 +19,7 @@ class Purchase extends Model
         return $this->belongsTo(Supplier::class, 'supplier_id');
     }
     
-    public funcrion serviceOrder()
+    public function serviceOrder()
     {
         return $this->belongsTo(ServiceOrder::class, 'service_order_id');
     }

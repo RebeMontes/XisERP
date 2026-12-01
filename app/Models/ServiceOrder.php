@@ -27,4 +27,14 @@ class ServiceOrder extends Model
     {
         return $this->belongsTo(User::class, 'created_by');
     }
+
+    public function assets()
+    {
+        return $this->hasMany(ServiceOrderAsset::class, 'service_order_id');
+    }
+
+    public function items()
+    {
+        return $this->hasMany(ServiceOrderItem::class, 'service_order_id');
+    }
 }

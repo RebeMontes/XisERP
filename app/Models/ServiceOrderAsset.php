@@ -14,6 +14,13 @@ class ServiceOrderAsset extends Model
         'updated_at'
     ];
 
+    protected function casts(): array
+{
+    return [
+        'accessories' => 'array',
+    ];
+}
+
     public function serviceOrder()
     {
         return $this->belongsTo(ServiceOrder::class, 'service_order_id');
@@ -22,5 +29,10 @@ class ServiceOrderAsset extends Model
     public function customerAsset()
     {
         return $this->belongsTo(CustomerAsset::class, 'customer_asset_id');
+    }
+
+    public function diagnostic()
+    {
+        return $this->hasOne(ServiceOrderDiagnostic::class, 'service_order_asset_id');
     }
 }

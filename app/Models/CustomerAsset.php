@@ -14,12 +14,12 @@ class CustomerAsset extends Model
         'updated_at'
     ];
 
-    public function customer()
+    public function customers()
     {
         return $this->belongsTo(Customer::class, 'customer_id');
     }
 
-    public function product()
+    public function products()
     {
         return $this->belongsTo(Product::class, 'product_id');
     }
@@ -32,5 +32,15 @@ class CustomerAsset extends Model
     public function subcategories()
     {
         return $this->belongsTo(Subcategory::class, 'subcategory_id');
+    }
+
+    public function brands()
+    {
+        return $this->belongsTo(Brand::class, 'brand_id');
+    }
+
+    public function serviceOrders()
+    {
+        return $this->hasMany(ServiceOrderAsset::class, 'customer_asset_id');
     }
 }

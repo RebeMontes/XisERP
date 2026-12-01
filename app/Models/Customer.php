@@ -18,4 +18,14 @@ class Customer extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    function customerAssets()
+    {
+        return $this->hasMany(CustomerAsset::class, 'customer_id');
+    }
+
+    function serviceOrders()
+    {
+        return $this->hasMany(ServiceOrder::class, 'customer_id');
+    }
 }

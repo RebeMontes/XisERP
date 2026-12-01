@@ -39,4 +39,14 @@ class Product extends Model
     {
         return $this->belongsToMany(Tax::class, 'tax_id');
     }
+
+    public function customerAssets()
+    {
+        return $this->hasMany(CustomerAsset::class, 'product_id');
+    }
+
+    public function serviceOrderItems()
+    {
+        return $this->hasMany(ServiceOrderItem::class, 'product_id');
+    }
 }

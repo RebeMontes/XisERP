@@ -14,6 +14,13 @@ class ServiceOrderDiagnostic extends Model
         'updated_at'
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'affected_components' => 'array',
+        ];
+    }
+
     public function serviceOrderAsset()
     {
         return $this->belongsTo(ServiceOrderAsset::class, 'service_order_asset_id');
