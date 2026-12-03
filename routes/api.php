@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\ServiceOrderReceptionController;
 use App\Http\Controllers\Api\LicenseController;
 use App\Http\Controllers\Api\CustomerAssetController;
 use App\Http\Controllers\Api\SupplierController;
+use App\Http\Controllers\Api\OrderUpdateController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -94,4 +95,9 @@ Route::middleware('auth:api')->group(function () {
     // Módulo de proveedores
     Route::patch('suppliers/{supplier}/toggle-status', [SupplierController::class, 'toggleStatus']);
     Route::apiResource('suppliers', SupplierController::class);
+
+    // Actualizar orden de servicio con información de diagnóstico y reparación
+    Route::get('service-orders/{serviceOrder}/update', [OrderUpdateController::class, 'show']);
+    Route::post('service-orders/{serviceOrder}/update', [OrderUpdateController::class, 'update']);
+
 });

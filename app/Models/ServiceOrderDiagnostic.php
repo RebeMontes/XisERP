@@ -30,4 +30,9 @@ class ServiceOrderDiagnostic extends Model
     {
         return $this->belongsTo(User::class, 'technician_id');
     }
+
+    public function tests()
+    {
+        return $this->hasMany(DiagnosticTest::class, 'service_order_diagnostic_id');
+    }
 }
