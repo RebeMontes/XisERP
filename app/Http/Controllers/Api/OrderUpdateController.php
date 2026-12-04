@@ -13,7 +13,12 @@ use Illuminate\Validation\Rule;
 
 class OrderUpdateController extends Controller
 {
-    private const RELATIONS = ['customer', 'technician', 'assets.customerAsset', 'assets.diagnostic'];
+    private const RELATIONS = [
+        'customer',
+        'technician',
+        'assets.customerAsset',
+        'assets.diagnostic.tests',
+    ];
 
     private const RECEPTION_FIELDS = [
         'status', 'reported_problem', 'requested_service', 'physical_condition', 'reception_notes',
@@ -95,10 +100,10 @@ class OrderUpdateController extends Controller
 
             // ---- diagnostic_tests ----
             'assets.*.tests'                => ['nullable', 'array'],
-            'assets.*.tests.*.test_name'    => ['required', 'string', 'max:150'],
-            'assets.*.tests.*.tool_used'    => ['nullable', 'string', 'max:150'],
-            'assets.*.tests.*.result'       => ['nullable', 'string'],
-            'assets.*.tests.*.status'       => ['nullable', 'string', 'max:30'],
+            'assets.*.tests.*.test_name'    => ['required', 'string', 'max:120'],
+            'assets.*.tests.*.tool_used'    => ['nullable', 'string', 'max:120'],
+            'assets.*.tests.*.result'       => ['required', 'string'],
+            'assets.*.tests.*.status'       => ['nullable', 'string', 'max:20'],
             'assets.*.tests.*.notes'        => ['nullable', 'string'],
             'assets.*.tests.*.performed_at' => ['nullable', 'date'],
         ], [], [
@@ -114,6 +119,7 @@ class OrderUpdateController extends Controller
             'assets.*.diagnostic.diagnosis_text' => 'diagnóstico',
             'assets.*.diagnostic.result_code'    => 'resultado del diagnóstico',
             'assets.*.tests.*.test_name'         => 'nombre de la prueba',
+            'assets.*.tests.*.result'            => 'resultado de la prueba',
         ]);
 
         DB::transaction(function () use ($data, $serviceOrder) {

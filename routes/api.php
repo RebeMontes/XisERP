@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\SubcategoryController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ServiceOrderController;
+use App\Http\Controllers\Api\ServiceOrderPdfController;
 use App\Http\Controllers\Api\ServiceOrderReceptionController;
 use App\Http\Controllers\Api\LicenseController;
 use App\Http\Controllers\Api\CustomerAssetController;
@@ -100,4 +101,6 @@ Route::middleware('auth:api')->group(function () {
     Route::get('service-orders/{serviceOrder}/update', [OrderUpdateController::class, 'show']);
     Route::post('service-orders/{serviceOrder}/update', [OrderUpdateController::class, 'update']);
 
+    // Generar PDF de orden de servicio
+    Route::get('service-orders/{serviceOrder}/pdf', [ServiceOrderPdfController::class, 'show']);
 });

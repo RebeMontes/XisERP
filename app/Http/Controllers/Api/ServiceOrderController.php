@@ -34,7 +34,8 @@ class ServiceOrderController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $query = ServiceOrder::with(['customer', 'technician']);
+        $query = ServiceOrder::with(['customer', 'technician', 'assets.customerAsset'])
+            ->select('service_orders.*');
 
         if ($search = trim((string) $request->input('search'))) {
             $query->where(function ($q) use ($search) {
@@ -156,17 +157,110 @@ class ServiceOrderController extends Controller
     }
 
     public function destroy(ServiceOrder $serviceOrder): JsonResponse
-{
-    DB::transaction(function () use ($serviceOrder) {
-        $serviceOrder->assets()->delete();
-        $serviceOrder->delete();
-    });
+    {
+        DB::transaction(function () use ($serviceOrder) {
+            // Eliminar todos los registros relacionados con la orden de servicio(temporalmente, hasta que se implemente la eliminación en cascada en la base de datos)
+            $serviceOrderId = $serviceOrder->id;
+            $assetIds = DB::table('service_order_assets')
+                ->where('service_order_id', $serviceOrderId)
+                ->select('id');
+            $diagnosticIds = DB::table('service_order_diagnostics')
+                ->whereIn('service_order_asset_id', $assetIds)
+                ->select('id');
+            $serviceOrderItemIds = DB::table('service_order_items')
+                ->where('service_order_id', $serviceOrderId)
+                ->select('id');
+            $purchaseIds = DB::table('purchases')
+                ->where('service_order_id', $serviceOrderId)
+                ->select('id');
+            $purchaseItemIds = DB::table('purchase_items')
+                ->whereIn('purchase_id', $purchaseIds)
+                ->orWhereIn('service_order_item_id', $serviceOrderItemIds)
+                ->orWhereIn('service_order_asset_id', $assetIds)
+                ->select('id');
+            $licenseIds = DB::table('licenses')
+                ->where('service_order_id', $serviceOrderId)
+                ->select('id');
 
-    return response()->json([
-        'success' => true,
-        'message' => 'Orden de servicio eliminada exitosamente.',
-    ]);
-}
+            DB::table('diagnostic_tests')
+                ->whereIn('service_order_diagnostic_id', $diagnosticIds)
+                ->delete();
+            DB::table('service_order_diagnostics')
+                ->whereIn('service_order_asset_id', $assetIds)
+                ->delete();
+
+            DB::table('asset_components')
+                ->where('service_order_id', $serviceOrderId)
+                ->orWhereIn('purchase_item_id', $purchaseItemIds)
+                ->delete();
+            DB::table('purchase_tracking_events')
+                ->whereIn('purchase_id', $purchaseIds)
+                ->delete();
+            DB::table('inventory_movements')
+                ->where('service_order_id', $serviceOrderId)
+                ->orWhereIn('purchase_id', $purchaseIds)
+                ->delete();
+            DB::table('purchase_items')
+                ->whereIn('purchase_id', $purchaseIds)
+                ->orWhereIn('service_order_item_id', $serviceOrderItemIds)
+                ->orWhereIn('service_order_asset_id', $assetIds)
+                ->delete();
+            DB::table('service_order_items')
+                ->where('service_order_id', $serviceOrderId)
+                ->delete();
+
+            DB::table('work_activities')
+                ->whereIn('service_order_asset_id', $assetIds)
+                ->delete();
+            DB::table('final_tests')
+                ->whereIn('service_order_asset_id', $assetIds)
+                ->delete();
+            DB::table('service_order_evidences')
+                ->where('service_order_id', $serviceOrderId)
+                ->delete();
+            DB::table('service_order_backups')
+                ->where('service_order_id', $serviceOrderId)
+                ->delete();
+
+            DB::table('license_renewals')
+                ->where('service_order_id', $serviceOrderId)
+                ->orWhereIn('license_id', $licenseIds)
+                ->delete();
+            DB::table('licenses')
+                ->where('service_order_id', $serviceOrderId)
+                ->delete();
+
+            DB::table('service_order_authorizations')
+                ->where('service_order_id', $serviceOrderId)
+                ->delete();
+            DB::table('service_order_status_history')
+                ->where('service_order_id', $serviceOrderId)
+                ->delete();
+            DB::table('service_visits')
+                ->where('service_order_id', $serviceOrderId)
+                ->delete();
+            DB::table('service_order_deliveries')
+                ->where('service_order_id', $serviceOrderId)
+                ->delete();
+            DB::table('payments')
+                ->where('service_order_id', $serviceOrderId)
+                ->delete();
+            DB::table('used_equipment_purchases')
+                ->where('service_order_id', $serviceOrderId)
+                ->delete();
+            DB::table('purchases')
+                ->where('service_order_id', $serviceOrderId)
+                ->delete();
+
+            $serviceOrder->assets()->delete();
+            $serviceOrder->delete();
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Orden de servicio eliminada exitosamente.',
+        ]);
+    }
     public function getNextFolio(): JsonResponse
     {
         $year = (int) date('Y');
