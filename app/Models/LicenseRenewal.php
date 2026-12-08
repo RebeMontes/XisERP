@@ -14,6 +14,10 @@ class LicenseRenewal extends Model
         'updated_at'
     ];
 
+    protected $hidden = [
+        'new_encrypted_license_key',
+    ];
+
     public function license()
     {
         return $this->belongsTo(License::class, 'license_id');

@@ -37,4 +37,14 @@ class ServiceOrder extends Model
     {
         return $this->hasMany(ServiceOrderItem::class, 'service_order_id');
     }
+
+    public function licenses()
+    {
+        return $this->hasMany(License::class, 'service_order_id');
+    }
+
+    public function licenseRenewals()
+    {
+        return $this->hasMany(LicenseRenewal::class, 'service_order_id');
+    }
 }

@@ -33,4 +33,9 @@ class License extends Model
     {
         return $this->belongsTo(ServiceOrder::class, 'service_order_id');
     }
+
+    public function renewals()
+    {
+        return $this->hasMany(LicenseRenewal::class)->latest('renewed_at');
+    }
 }
