@@ -47,4 +47,10 @@ class ServiceOrder extends Model
     {
         return $this->hasMany(LicenseRenewal::class, 'service_order_id');
     }
+
+    //Función para verificar si la orden de servicio está bloqueada (entregada)
+    public function isLocked()
+    {
+        return $this->status === 'delivered';
+    }
 }

@@ -243,6 +243,15 @@ class LicenseController extends Controller
             'service_order_id'    => 'orden de servicio',
         ]);
 
+        //Cerrar orden de servicio si ya fue entregada, no se permite renovar licencia
+        //Sujeto a cambios
+        if (! empty($data['service_order_id'])
+            && ServiceOrder::whereKey($data['service_order_id'])->where('status', 'delivered')->exists()) {
+                throw ValidationException::withMessages([
+                    'service_order_id' => 'La orden ya fue entregada y no admite renovaciones.',
+                ]);
+            }
+
         if ($license->expiration_date
             && Carbon::parse($data['new_expiration_date'])->lte(Carbon::parse($license->expiration_date))) {
             throw ValidationException::withMessages([

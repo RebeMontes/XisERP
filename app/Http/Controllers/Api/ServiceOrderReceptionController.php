@@ -34,6 +34,7 @@ class ServiceOrderReceptionController extends Controller
 
     public function save(Request $request, ServiceOrder $serviceOrder): JsonResponse
     {
+        abort_if($serviceOrder->isLocked(), 422, 'La orden ya fue entregada y no puede modificarse.');
         $validated = $request->validate($this->rules($serviceOrder));
 
         DB::transaction(function () use ($validated, $serviceOrder) {

@@ -41,6 +41,7 @@ class OrderUpdateController extends Controller
 
     public function update(Request $request, ServiceOrder $serviceOrder): JsonResponse
     {
+        abort_if($serviceOrder->isLocked(), 422, 'La orden ya fue entregada y no puede modificarse.');
         $data = $request->validate([
             // ---- service_orders (UPDATE) ----
             'order'               => ['required', 'array'],
