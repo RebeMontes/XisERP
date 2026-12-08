@@ -73,6 +73,13 @@ class ServiceOrderPdfController extends Controller
             'unknown' => 'Desconocida',
             'wear' => 'Desgaste',
         ],
+        'license_status' => [
+            'pending'   => 'Pendiente',
+            'active'    => 'Activa',
+            'expired'   => 'Vencida',
+            'suspended' => 'Suspendida',
+            'cancelled' => 'Cancelada',
+        ],
     ];
 
     public function show(ServiceOrder $serviceOrder)
@@ -83,6 +90,9 @@ class ServiceOrderPdfController extends Controller
             'assets.customerAsset',
             'assets.diagnostic.user',
             'assets.diagnostic.tests',
+            'licenses',
+            'licenseRenewals.license',
+            'licenseRenewals.createdBy',
         ]);
 
         return Pdf::loadView('pdf.service-order', [

@@ -111,6 +111,10 @@
         return $value ? \Illuminate\Support\Carbon::parse($value)->format('d/m/Y H:i') : '—';
     };
 
+    $formatDay = static function ($value): string {
+        return $value ? \Illuminate\Support\Carbon::parse($value)->format('d/m/Y') : '—';
+    };
+
     $formatMoney = static function ($value): string {
         return '$' . number_format((float) ($value ?? 0), 2);
     };
@@ -303,6 +307,65 @@
             @endif
         </div>
     @endforeach
+@endif
+
+{{-- Licencias y renovaciones: fuera de los ciclos de equipos, una sola vez --}}
+@if ($order->licenses->isNotEmpty())
+    <h2>Licencias de la orden</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Equipo asignado</th>
+                <th>Activación</th>
+                <th>Vencimiento</th>
+                <th>Estatus</th>
+                <th>Clave</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($order->licenses as $license)
+                <tr>
+                    <td>{{ trim($license->product_name . ' ' . $license->version) ?: '—' }}</td>
+                    <td>{{ $license->assigned_equipment ?: '—' }}</td>
+                    <td>{{ $formatDay($license->activation_date) }}</td>
+                    <td>{{ $formatDay($license->expiration_date) }}</td>
+                    <td>{{ $translate($license->status, 'license_status') }}</td>
+                    <td>{{ $license->license_key_last_five ? '••••• ' . $license->license_key_last_five : '—' }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+@endif
+
+@if ($order->licenseRenewals->isNotEmpty())
+    <h2>Renovaciones realizadas en esta orden</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Licencia</th>
+                <th>Vigencia anterior</th>
+                <th>Nueva vigencia</th>
+                <th>Costo</th>
+                <th>Fecha de renovación</th>
+                <th>Registró</th>
+                <th>Notas</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($order->licenseRenewals as $renewal)
+                <tr>
+                    <td>{{ data_get($renewal, 'license.product_name') ?: '—' }}</td>
+                    <td>{{ $formatDay($renewal->previous_expiration_date) }}</td>
+                    <td>{{ $formatDay($renewal->new_expiration_date) }}</td>
+                    <td class="amount">{{ $formatMoney($renewal->renewal_cost) }}</td>
+                    <td>{{ $formatDate($renewal->renewed_at) }}</td>
+                    <td>{{ data_get($renewal, 'creator.name') ?: '—' }}</td>
+                    <td>{{ $renewal->notes ?: '—' }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
 @endif
 </body>
 </html>

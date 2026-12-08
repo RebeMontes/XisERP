@@ -88,6 +88,7 @@ Route::middleware('auth:api')->group(function () {
     // Módulo de licencias
     Route::patch('licenses/{license}/toggle-status', [LicenseController::class, 'toggleStatus']);
     Route::apiResource('licenses', LicenseController::class);
+    Route::post('licenses/{license}/renew', [LicenseController::class, 'renew']);
 
     //Modulo de activos de clientes
     Route::patch('customer-assets/{customerAsset}/toggle-status', [CustomerAssetController::class, 'toggleStatus']);

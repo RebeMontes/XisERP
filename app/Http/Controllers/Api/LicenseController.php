@@ -5,12 +5,16 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\CustomerAsset;
 use App\Models\License;
+use App\Models\LicenseRenewal;
 use App\Models\ServiceOrder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class LicenseController extends Controller
 {
@@ -213,6 +217,78 @@ class LicenseController extends Controller
             'success' => true,
             'message' => 'Licencia actualizada exitosamente.',
             'data' => $license->fresh()->load(['customer', 'customerAsset', 'product', 'serviceOrder']),
+        ]);
+    }
+
+    /**
+     * Renovar una licencia: guarda el historial en license_renewals y actualiza la licencia vigente.
+     */
+    public function renew(Request $request, License $license): JsonResponse
+    {
+        $data = $request->validate([
+            'new_expiration_date' => ['required', 'date'],
+            'new_activation_date' => ['nullable', 'date'],
+            'renewal_cost'        => ['required', 'numeric', 'min:0', 'max:999999999999.99'],
+            'new_license_key'     => ['nullable', 'string'],
+            'notes'               => ['nullable', 'string', 'max:65535'],
+            'service_order_id'    => [
+                'required',
+                'integer',
+                Rule::exists('service_orders', 'id')->where('customer_id', $license->customer_id),
+            ],
+        ], [], [
+            'new_expiration_date' => 'nueva vigencia',
+            'new_activation_date' => 'nueva fecha de activación',
+            'renewal_cost'        => 'costo de renovación',
+            'service_order_id'    => 'orden de servicio',
+        ]);
+
+        if ($license->expiration_date
+            && Carbon::parse($data['new_expiration_date'])->lte(Carbon::parse($license->expiration_date))) {
+            throw ValidationException::withMessages([
+                'new_expiration_date' => 'La nueva vigencia debe ser posterior a la vigencia actual.',
+            ]);
+        }
+
+        DB::transaction(function () use ($data, $license) {
+            $renewal = [
+                'license_id'               => $license->id,
+                'service_order_id'         => $data['service_order_id'] ?? null,
+                'previous_expiration_date' => $license->expiration_date,
+                'new_activation_date'      => $data['new_activation_date'] ?? null,
+                'new_expiration_date'      => $data['new_expiration_date'],
+                'renewal_cost'             => $data['renewal_cost'],
+                'renewed_at'               => now(), // la columna no tiene default
+                'created_by'               => auth()->id(),
+                'notes'                    => $data['notes'] ?? null,
+            ];
+
+            $changes = [
+                'activation_date' => $data['new_activation_date'] ?? $license->activation_date ?? now(),
+                'expiration_date' => $data['new_expiration_date'],
+                'status'          => 'active',
+            ];
+
+            if (filled($data['new_license_key'] ?? null)) {
+                $plainKey = (string) $data['new_license_key'];
+                $encrypted = Crypt::encryptString($plainKey);
+                $lastFive = Str::substr($plainKey, -5);
+
+                $renewal['new_encrypted_license_key'] = $encrypted;
+                $renewal['new_license_key_last_five'] = $lastFive;
+
+                $changes['encrypted_license_key'] = $encrypted;
+                $changes['license_key_last_five'] = $lastFive;
+            }
+
+            LicenseRenewal::create($renewal);
+            $license->update($changes);
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Licencia renovada exitosamente.',
+            'data'    => $license->fresh()->load(['customer', 'customerAsset', 'product', 'serviceOrder', 'renewals']),
         ]);
     }
 

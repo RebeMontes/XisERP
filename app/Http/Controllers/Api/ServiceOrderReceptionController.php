@@ -26,6 +26,8 @@ class ServiceOrderReceptionController extends Controller
                 'technician',
                 'assets.customerAsset',
                 'assets.diagnostic',
+                'licenses',
+                'licenseRenewals.license',
             ]),
         ]);
     }
@@ -76,7 +78,13 @@ class ServiceOrderReceptionController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Recepción y diagnóstico guardados exitosamente.',
-            'data' => $serviceOrder->fresh()->load(['customer', 'technician', 'assets.customerAsset', 'assets.diagnostic']),
+            'data' => $serviceOrder->fresh()->load(['customer',
+                'technician',
+                'assets.customerAsset',
+                'assets.diagnostic'
+                'licenses',
+                'licenseRenewals.license'
+            ]),
         ]);
     }
 
