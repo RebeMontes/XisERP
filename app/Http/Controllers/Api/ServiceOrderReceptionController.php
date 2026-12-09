@@ -82,7 +82,7 @@ class ServiceOrderReceptionController extends Controller
             'data' => $serviceOrder->fresh()->load(['customer',
                 'technician',
                 'assets.customerAsset',
-                'assets.diagnostic'
+                'assets.diagnostic',
                 'licenses',
                 'licenseRenewals.license'
             ]),
